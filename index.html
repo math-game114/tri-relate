@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>三角函數基本關係式極速挑戰</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f7fafc;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #game-container {
+            background: white;
+            width: 95%;
+            max-width: 440px;
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        h2 { color: #2d3748; margin-top: 0; font-size: 1.5rem; }
+        p { color: #4a5568; font-size: 1.1rem; line-height: 1.5; }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px solid #cbd5e0;
+            border-radius: 14px;
+            background-color: #f7fafc;
+            cursor: pointer;
+            transition: all 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn:active { background-color: #e2e8f0; }
+        
+        .mode-basic { background-color: #ebf8ff; border-color: #4299e1; color: #2b6cb0; }
+        .mode-advanced { background-color: #fff5f5; border-color: #f56565; color: #9b2c2c; }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        #timer { color: #e53e3e; }
+        #score { color: #3182ce; }
+        
+        /* 題目區塊排版，支援分數高度 */
+        #question {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 25px 0;
+            color: #2d3748;
+            min-height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .grid-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        
+        .option-btn { 
+            margin: 0; 
+            padding: 10px; 
+            min-height: 95px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        
+        /* ✨ 數學結構排版 */
+        .math-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .math-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-size: 1.3rem;
+            padding: 0 4px;
+        }
+        .math-numerator {
+            padding-bottom: 2px;
+        }
+        .math-denominator {
+            padding-top: 2px;
+            border-top: 2px solid #2d3748;
+            width: 110%;
+            text-align: center;
+        }
+        
+        /* 顏色反饋 */
+        .correct { background-color: #48bb78 !important; border-color: #38a169 !important; color: white !important; }
+        .wrong { background-color: #f56565 !important; border-color: #e53e3e !important; color: white !important; }
+        
+        .correct .math-denominator, .wrong .math-denominator {
+            border-top-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="start-screen">
+        <h2>📐 三角函數關係式大挑戰</h2>
+        <p>請選擇遊戲模式：<br><small>( 限時 30 秒 )</small></p>
+        <button class="btn mode-basic" onclick="startGame('basic')">🟢 公式熟練模式<br><small>(商數、平方、餘角觀念填空)</small></button>
+        <button class="btn mode-advanced" onclick="startGame('advanced')">🔥 關係式化簡模式<br><small>(公式移項與綜合靈活運用)</small></button>
+    </div>
+
+    <div id="game-screen" style="display: none;">
+        <div class="stats">
+            <div>⏱️ 時間: <span id="timer">30</span> 秒</div>
+            <div>🏆 得分: <span id="score">0</span></div>
+        </div>
+        <div id="question">---</div>
+        <div class="grid-options">
+            <button class="btn option-btn" onclick="checkAnswer(0)">-</button>
+            <button class="btn option-btn" onclick="checkAnswer(1)">-</button>
+            <button class="btn option-btn" onclick="checkAnswer(2)">-</button>
+            <button class="btn option-btn" onclick="checkAnswer(3)">-</button>
+        </div>
+    </div>
+
+    <div id="end-screen" style="display: none;">
+        <h2>⏰ 時間到！</h2>
+        <p>挑戰模式：<span id="result-mode" style="font-weight:bold;">-</span></p>
+        <p style="font-size: 1.6rem;">你的最終得分：<span id="final-score" style="color:#3182ce; font-weight:bold;">0</span> 分</p>
+        <button class="btn mode-advanced" onclick="restartGame()">再挑戰一次</button>
+    </div>
+</div>
+
+<script>
+    /* 資料結構設計說明：
+      使用特殊的字串標記來動態解析數學排版
+      [F]分子/分母[/F] -> 代表直式分數
+    */
+    
+    // 1. 公式熟練模式題庫
+    const basicQuestions = [
+        { 
+            q: "tan θ = ?", a: "[F]sin θ/cos θ[/F]", 
+            o: ["[F]sin θ/cos θ[/F]", "[F]cos θ/sin θ[/F]", "[F]1/sin θ[/F]", "sin θ · cos θ"] 
+        },
+        { 
+            q: "sin² θ + cos² θ = ?", a: "1", 
+            o: ["1", "0", "tan² θ", "2"] 
+        },
+        { 
+            q: "sin² θ + ? = 1", a: "cos² θ", 
+            o: ["cos² θ", "cos θ", "tan² θ", "-cos² θ"] 
+        },
+        { 
+            q: "? + cos² θ = 1", a: "sin² θ", 
+            o: ["sin² θ", "sin θ", "1", "tan² θ"] 
+        },
+        { 
+            q: "sin(90° - θ) = ?", a: "cos θ", 
+            o: ["cos θ", "sin θ", "-sin θ", "-cos θ"] 
+        },
+        { 
+            q: "cos(90° - θ) = ?", a: "sin θ", 
+            o: ["sin θ", "cos θ", "-cos θ", "tan θ"] 
+        },
+        { 
+            q: "[F]sin θ/cos θ[/F] = ?", a: "tan θ", 
+            o: ["tan θ", "1", "sin² θ", "cos² θ"] 
+        }
+    ];
+
+    // 2. 關係式化簡模式題庫 (綜合進階題)
+    const advancedQuestions = [
+        { 
+            q: "1 - sin² θ = ?", a: "cos² θ", 
+            o: ["cos² θ", "sin² θ", "1", "-cos² θ"] 
+        },
+        { 
+            q: "1 - cos² θ = ?", a: "sin² θ", 
+            o: ["sin² θ", "cos² θ", "0", "-sin² θ"] 
+        },
+        { 
+            q: "cos θ · tan θ = ?", a: "sin θ", 
+            o: ["sin θ", "cos θ", "1", "tan θ"] 
+        },
+        { 
+            q: "[F]sin θ/tan θ[/F] = ?", a: "cos θ", 
+            o: ["cos θ", "sin θ", "1", "[F]1/cos θ[/F]"] 
+        },
+        { 
+            q: "sin²(90° - θ) + sin² θ = ?", a: "1", 
+            o: ["1", "0", "cos² θ", "2 sin² θ"] 
+        },
+        { 
+            q: "cos²(90° - θ) + cos² θ = ?", a: "1", 
+            o: ["1", "0", "sin² θ", "2 cos² θ"] 
+        },
+        { 
+            q: "sin(90° - θ) · tan θ = ?", a: "sin θ", 
+            o: ["sin θ", "cos θ", "tan θ", "1"] 
+        },
+        { 
+            q: "sin² θ + cos²(90° - θ) = ?", a: "2 sin² θ", 
+            o: ["2 sin² θ", "1", "0", "2 cos² θ"] 
+        },
+        { 
+            q: "[F]cos(90° - θ)/cos θ[/F] = ?", a: "tan θ", 
+            o: ["tan θ", "[F]1/tan θ[/F]", "1", "sin θ"] 
+        }
+    ];
+
+    let currentBank = [];
+    let score = 0;
+    let timeLeft = 30;
+    let timerInterval;
+    let currentQuestion;
+    let isWaiting = false;
+    let currentModeName = "";
+
+    // 數學自訂標記解析器：將 [F]a/b[/F] 字串轉換成直式分數 HTML
+    function parseMathHTML(text) {
+        let html = text;
+        // 匹配 [F].../...[/F]
+        const fracRegex = /\[F\](.*)\/(.*)\[\/F\]/g;
+        html = html.replace(fracRegex, '<div class="math-fraction"><span class="math-numerator">$1</span><span class="math-denominator">$2</span></div>');
+        return `<div class="math-container">${html}</div>`;
+    }
+
+    function startGame(mode) {
+        currentBank = (mode === 'basic') ? basicQuestions : advancedQuestions;
+        currentModeName = (mode === 'basic') ? "🟢 公式熟練" : "🔥 關係式化簡";
+
+        score = 0;
+        timeLeft = 30;
+        isWaiting = false;
+
+        document.getElementById("score").innerText = score;
+        document.getElementById("timer").innerText = timeLeft;
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("end-screen").style.display = "none";
+        document.getElementById("game-screen").style.display = "block";
+        
+        nextQuestion();
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById("timer").innerText = timeLeft;
+            if (timeLeft <= 0) endGame();
+        }, 1000);
+    }
+
+    function nextQuestion() {
+        isWaiting = false;
+        currentQuestion = currentBank[Math.floor(Math.random() * currentBank.length)];
+        
+        // 渲染題目
+        document.getElementById("question").innerHTML = parseMathHTML(currentQuestion.q);
+        
+        // 打亂選項
+        let shuffledOptions = [...currentQuestion.o].sort(() => Math.random() - 0.5);
+        
+        const buttons = document.querySelectorAll(".grid-options .option-btn");
+        buttons.forEach((btn, index) => {
+            let optText = shuffledOptions[index];
+            btn.dataset.rawOpt = optText; // 儲存原始字串作對照
+            btn.innerHTML = parseMathHTML(optText); // 渲染選項
+            btn.className = "btn option-btn"; 
+        });
+    }
+
+    function checkAnswer(btnIndex) {
+        if (isWaiting) return; 
+        isWaiting = true;
+
+        const buttons = document.querySelectorAll(".grid-options .option-btn");
+        const selectedRaw = buttons[btnIndex].dataset.rawOpt;
+        
+        if (selectedRaw === currentQuestion.a) {
+            buttons[btnIndex].classList.add("correct");
+            score++;
+            document.getElementById("score").innerText = score;
+            setTimeout(nextQuestion, 250); 
+        } else {
+            buttons[btnIndex].classList.add("wrong");
+            buttons.forEach(btn => {
+                if (btn.dataset.rawOpt === currentQuestion.a) {
+                    btn.classList.add("correct");
+                }
+            });
+            setTimeout(nextQuestion, 700); 
+        }
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        document.getElementById("game-screen").style.display = "none";
+        document.getElementById("end-screen").style.display = "block";
+        document.getElementById("final-score").innerText = score;
+        document.getElementById("result-mode").innerText = currentModeName;
+    }
+
+    function restartGame() {
+        document.getElementById("end-screen").style.display = "none";
+        document.getElementById("start-screen").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
